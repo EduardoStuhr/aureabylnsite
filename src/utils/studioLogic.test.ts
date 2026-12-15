@@ -11,7 +11,7 @@ import {
   type BookingInput,
   validateBookingInput,
 } from './studioLogic';
-import { BOOKING_ADDONS, STUDIO_COURSE, STUDIO_SERVICES, STUDIO_WORKS } from '../data/studioData';
+import { BOOKING_ADDONS, STUDIO_COURSES, STUDIO_SERVICES, STUDIO_WORKS } from '../data/studioData';
 
 test('filterWorksByCategory filters by category and search query accurately', () => {
   const all = filterWorksByCategory(STUDIO_WORKS, 'Todos');
@@ -83,7 +83,7 @@ test('catalog preserves every confirmed price and duration without merging varia
     ['Efeito wispy',17000,120], ['Volume com fans',18000,120],
     ['Efeito anime',17000,120], ['Manutenção',12000,90],
     ['Manutenção de wispy e volume com fans',15000,90],
-    ['Design personalizado com henna',4000,60], ['Design simples',3000,30],
+    ['Design personalizado com henna',4500,60], ['Design simples',3500,30],
     ['Epilação de buço',1000,15], ['Spa dos lábios',1500,20], ['Volume brown',15000,null],
   ];
   assert.deepEqual(STUDIO_SERVICES.filter(s => s.priceCents !== null).map(s =>
@@ -107,7 +107,7 @@ test('multiple procedures keep distinct services and calculate only confirmed am
   const brown = STUDIO_SERVICES.find(service => service.id === 'srv-brown')!;
   const summary = summarizeBookingServices([fox, simple, fox]);
   assert.equal(summary.services.length, 2);
-  assert.match(summary.priceLabel, /190,00/);
+  assert.match(summary.priceLabel, /195,00/);
   assert.equal(summary.durationLabel, '150 minutos');
   const design = STUDIO_SERVICES.find(service => service.id === 'srv-design')!;
   const partial = summarizeBookingServices([fox, design]);
@@ -120,7 +120,7 @@ test('multiple procedures keep distinct services and calculate only confirmed am
     preferredPeriod: 'Tarde (13h30–18h)', preferredDate: '2026-12-01', notes: '' }, [fox, simple], []);
   const message = new URL(url).searchParams.get('text')!;
   assert.match(message, /Fox Eyes, Design simples/);
-  assert.match(message, /190,00/);
+  assert.match(message, /195,00/);
   assert.match(message, /150 minutos/);
   assert.match(message, /tempo total serão confirmados/);
 });
@@ -161,10 +161,16 @@ test('booking uses catalog estimates and keeps free text on a single message lin
   assert.ok(message.includes('*Mensagem:* ÁURA & a+b linha dois'));
 });
 
-test('course inquiry omits price and procedure scheduling data', () => {
+assert.deepEqual(STUDIO_COURSES.map(course => [course.name, course.priceCents]), [
+  ['Curso de Lash Design Iniciante', 100000],
+  ['Curso de Lash Design Completo', 150000],
+  ['Curso Lash VIP', 200000],
+]);
+
+for (const course of STUDIO_COURSES) test(`course inquiry for ${course.name} omits price and procedure scheduling data`, () => {
   const input: BookingInput = {
     clientName: 'Ana Souza',
-    serviceId: STUDIO_COURSE.id,
+    serviceId: course.id,
     preferredDate: '',
     preferredPeriod: '',
     notes: 'Quero conhecer a próxima turma.',
@@ -173,7 +179,7 @@ test('course inquiry omits price and procedure scheduling data', () => {
   const url = new URL(buildWhatsAppBookingUrl(input, [STUDIO_SERVICES[0]], [BOOKING_ADDONS[0]]));
   assert.equal(url.origin + url.pathname, studioWhatsAppUrl);
   assert.equal(url.searchParams.get('text'), [
-    'Olá! Tenho interesse no curso de Lash Design da ÁURA. Gostaria de saber mais sobre as próximas turmas e condições de inscrição.',
+    `Olá! Tenho interesse no ${course.name} da ÁURA. Gostaria de saber mais sobre as próximas turmas e condições de inscrição.`,
     '',
     '*Nome:* Ana Souza',
     '*Mensagem:* Quero conhecer a próxima turma.',

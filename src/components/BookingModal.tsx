@@ -3,7 +3,7 @@ import { studioAddress, studioDirectionsUrl } from '../data/studioLocation';
 import { CheckCircle2, ExternalLink, X } from 'lucide-react';
 import {
   BOOKING_ADDONS,
-  STUDIO_COURSE,
+  STUDIO_COURSES,
   STUDIO_PROFILE,
   STUDIO_SERVICES,
 } from '../data/studioData';
@@ -11,6 +11,7 @@ import {
   BOOKING_DATE_ERROR,
   BOOKING_LIMITS,
   BOOKING_PERIODS,
+  findBookingService,
   buildWhatsAppBookingUrl,
   getStudioDate,
   isBookingDateAllowed,
@@ -75,11 +76,8 @@ export function BookingModal({
     if (submittedUrl) confirmationLinkRef.current?.focus();
   }, [submittedUrl]);
 
-  const courseInquiry = serviceId === STUDIO_COURSE.id;
-  const selectedService = useMemo(
-    () => courseInquiry ? STUDIO_COURSE : STUDIO_SERVICES.find((s) => s.id === serviceId) ?? STUDIO_SERVICES[0],
-    [courseInquiry, serviceId],
-  );
+  const selectedService = findBookingService(serviceId) ?? STUDIO_SERVICES[0];
+  const courseInquiry = selectedService.category === 'Formação';
 
   const bookingSummary = useMemo(() => summarizeBookingServices([
     selectedService,
@@ -198,7 +196,7 @@ export function BookingModal({
             </div>
             {courseInquiry ? (
               <>
-                <p className="mt-3 text-sm leading-relaxed text-[#46413B]">{STUDIO_COURSE.name}. Consulte as próximas turmas e as condições de inscrição pelo WhatsApp.</p>
+                <p className="mt-3 text-sm leading-relaxed text-[#46413B]">{selectedService.name}. Consulte as próximas turmas e as condições de inscrição pelo WhatsApp.</p>
                 <dl className="booking-service-value">
                   <div><dt>Valor</dt><dd>{bookingSummary.priceLabel}</dd></div>
                 </dl>
@@ -296,7 +294,9 @@ export function BookingModal({
                     {srv.name} — {srv.category} — {formatServicePrice(srv)}
                   </option>
                 ))}
-                <option value={STUDIO_COURSE.id}>Conversar sobre o curso — {formatServicePrice(STUDIO_COURSE)}</option>
+                {STUDIO_COURSES.map(course => (
+                  <option key={course.id} value={course.id}>{course.name} — {formatServicePrice(course)}</option>
+                ))}
               </select>
               {!courseInquiry && <div className="booking-multiple">
                 <label htmlFor="booking-extra-service">Adicionar outro procedimento</label>

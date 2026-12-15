@@ -92,9 +92,11 @@ class SecurityTest(unittest.TestCase):
                     expect(page.locator("#booking-notes")).to_have_value("")
                     page.keyboard.press("Escape")
                     page.goto(base + "/curso")
-                    expect(page.get_by_text("Valor", exact=True)).to_be_visible()
-                    expect(page.get_by_text("R$ 1.200,00", exact=True)).to_be_visible()
-                    page.get_by_role("button", name="Consultar informações do curso").click()
+                    expect(page.get_by_text("Valor", exact=True)).to_have_count(3)
+                    for price in ["R$ 1.000,00", "R$ 1.500,00"]:
+                        expect(page.get_by_text(price, exact=True)).to_be_visible()
+                    expect(page.get_by_text("R$ 2.000,00", exact=True)).to_be_visible()
+                    page.get_by_role("button", name="Consultar informações do curso: Curso Lash VIP").click()
                     course = page.get_by_role("dialog", name="Conversar sobre o curso")
                     expect(course.locator("#booking-service")).to_have_value("srv-curso-lash")
                     page.keyboard.press("Escape")
@@ -104,12 +106,12 @@ class SecurityTest(unittest.TestCase):
                     expect(course.locator("#booking-date")).to_have_count(0)
                     course.locator("#booking-name").fill("Ana Teste")
                     course.get_by_role("button", name="Continuar para WhatsApp").click()
-                    expect(course.get_by_test_id("booking-confirmation")).to_contain_text("R$ 1.200,00")
+                    expect(course.get_by_test_id("booking-confirmation")).to_contain_text("R$ 2.000,00")
                     course_url = urlsplit(course.get_by_role("link", name="Conversar no WhatsApp").get_attribute("href"))
                     self.assertEqual((course_url.scheme, course_url.netloc, course_url.path),
                                      ("https", "wa.me", "/5527999202100"))
                     self.assertEqual(parse_qs(course_url.query)["text"][0],
-                                     "Olá! Tenho interesse no curso de Lash Design da ÁURA. "
+                                     "Olá! Tenho interesse no Curso Lash VIP da ÁURA. "
                                      "Gostaria de saber mais sobre as próximas turmas e condições de inscrição.\n\n"
                                      "*Nome:* Ana Teste")
                     page.close()

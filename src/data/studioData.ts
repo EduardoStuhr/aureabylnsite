@@ -164,9 +164,9 @@ export const STUDIO_SERVICES: ServiceItem[] = [
     availabilityNote: 'Consultar disponibilidade', description: '' },
   { id: 'srv-manutencao-wispy-fans', name: 'Manutenção de wispy e volume com fans', category: 'Manutenção', priceCents: 15000, durationMinutes: 90,
     availabilityNote: 'Consultar disponibilidade', description: '' },
-  { id: 'srv-henna', name: 'Design personalizado com henna', category: 'Sobrancelhas', priceCents: 4000, durationMinutes: 60, workId: 'henna',
+  { id: 'srv-henna', name: 'Design personalizado com henna', category: 'Sobrancelhas', priceCents: 4500, durationMinutes: 60, workId: 'henna',
     availabilityNote: 'Consultar disponibilidade', description: STUDIO_WORKS.find(work => work.id === 'henna')!.technicalNote },
-  { id: 'srv-design-simples', name: 'Design simples', category: 'Sobrancelhas', priceCents: 3000, durationMinutes: 30,
+  { id: 'srv-design-simples', name: 'Design simples', category: 'Sobrancelhas', priceCents: 3500, durationMinutes: 30,
     availabilityNote: 'Consultar disponibilidade', description: '' },
   { id: 'srv-buco', name: 'Epilação de buço', category: 'Complementares', priceCents: 1000, durationMinutes: 15,
     availabilityNote: 'Consultar disponibilidade', description: '' },
@@ -178,16 +178,24 @@ export const STUDIO_SERVICES: ServiceItem[] = [
     availabilityNote: 'Consultar disponibilidade', description: STUDIO_WORKS.find(work => work.id === 'brown')!.technicalNote },
 ];
 
-export const STUDIO_COURSE: ServiceItem = {
+export const VIP_COURSE: ServiceItem = {
   id: 'srv-curso-lash',
-  priceCents: 120000,
+  priceCents: 200000,
   durationMinutes: null,
-  name: 'Curso VIP de Lash Design',
+  name: 'Curso Lash VIP',
   category: 'Formação',
   availabilityNote: 'Consultar próximas turmas e condições de inscrição',
   description:
     'Formação prática presencial com Lorrayne Nunes (Embaixadora Florescer Beauty). Do isolamento seguro ao posicionamento profissional.',
 };
+
+export const STUDIO_COURSES: ServiceItem[] = [
+  { id: 'srv-curso-iniciante', name: 'Curso de Lash Design Iniciante', priceCents: 100000,
+    category: 'Formação', durationMinutes: null, availabilityNote: '', description: '' },
+  { id: 'srv-curso-completo', name: 'Curso de Lash Design Completo', priceCents: 150000,
+    category: 'Formação', durationMinutes: null, availabilityNote: '', description: '' },
+  VIP_COURSE,
+];
 
 export const BOOKING_ADDONS: AddOnItem[] = [
   {
