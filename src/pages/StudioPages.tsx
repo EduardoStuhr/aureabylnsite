@@ -4,7 +4,7 @@ import { StudioAddress, StudioLocation } from '../components/StudioLocation';
 import { studioDirectionsUrl } from '../data/studioLocation';
 import { HeroSection } from '../components/HeroSection';
 import { InstagramArchive } from '../components/InstagramArchive';
-import { STUDIO_COURSE, STUDIO_PROFILE, STUDIO_SERVICES, STUDIO_WORKS } from '../data/studioData';
+import { STUDIO_COURSES, VIP_COURSE, STUDIO_PROFILE, STUDIO_SERVICES, STUDIO_WORKS } from '../data/studioData';
 import { useEffect, useState } from 'react';
 import { studioWhatsAppUrl } from '../utils/studioLogic';
 import './service-catalog.css';
@@ -35,7 +35,8 @@ export function HomePage({ onBook }: BookingProps) {
     </section>
     <section className="course-teaser editorial-shell">
       <div><p className="eyebrow">Educação &amp; mentoria</p>
-      <h2 className="font-display">Curso de Lash Design</h2><p>{STUDIO_COURSE.description}</p>
+      <h2 className="font-display">Cursos de Lash Design</h2>
+      {STUDIO_COURSES.map(course => <p key={course.id}>{course.name} · Valor: {formatServicePrice(course)}</p>)}
       <Link className="editorial-link" to="/curso">Conhecer a formação →</Link></div>
       <img src={import.meta.env.BASE_URL + 'src/assets/images/studio_lash_academy_1795019896448.jpg'}
         alt="Materiais da formação de Lash Design" width="800" height="1000" loading="lazy" />
@@ -136,15 +137,18 @@ export function CoursePage({ onBook }: BookingProps) {
   return <section className="editorial-shell course-page">
     <p className="eyebrow">ÁURA · Formação presencial</p><h1 className="font-display">Aprender o olhar.</h1>
     <div className="editorial-split">
-      <div><h2 className="font-display">{STUDIO_COURSE.name}</h2><p>{STUDIO_COURSE.description}</p>
+      <div>{STUDIO_COURSES.map(course => <section key={course.id}>
+      <h2 className="font-display">{course.name}</h2>
+      {course.id === VIP_COURSE.id && <><p>{course.description}</p>
       <ul className="course-topics"><li>Anatomia dos fios, saúde ocular e isolamento seguro</li><li>Mapping estratégico, Volume Brasileiro e Fox Eyes</li><li>Prática orientada presencial e suporte pós-curso</li></ul>
       <p>Com Lorrayne Nunes, {STUDIO_PROFILE.roleTitle}.</p>
-      <p>Consulte diretamente as datas, condições e informações da formação.</p>
+      <p>Consulte diretamente as datas, condições e informações da formação.</p></>}
       <dl className="border-t border-[#CFC1AE] pt-3">
         <dt className="eyebrow">Valor</dt>
-        <dd className="font-display text-3xl font-semibold tabular-nums">{formatServicePrice(STUDIO_COURSE)}</dd>
+        <dd className="font-display text-3xl font-semibold tabular-nums">{formatServicePrice(course)}</dd>
       </dl>
-      <button className="editorial-button" onClick={() => onBook(STUDIO_COURSE.id)}>Consultar informações do curso</button></div>
+      <button className="editorial-button" aria-label={`Consultar informações do curso: ${course.name}`} onClick={() => onBook(course.id)}>Consultar informações do curso</button>
+      </section>)}</div>
       <img src={import.meta.env.BASE_URL + 'src/assets/images/studio_lash_academy_1795019896448.jpg'} alt="Materiais de trabalho na formação de Lash Design" width="800" height="1000" />
     </div>
     <blockquote className="font-display">“Não é sorte. É preparação, disciplina e constância.”</blockquote>

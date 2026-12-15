@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { STUDIO_COURSE, STUDIO_SERVICES, type ServiceItem } from '../data/studioData';
+import { VIP_COURSE, STUDIO_SERVICES, type ServiceItem } from '../data/studioData';
 
 interface ServicesAndAcademyProps {
   onSelectService: (serviceId: string) => void;
@@ -152,7 +152,7 @@ export function ServicesAndAcademy({ onSelectService }: ServicesAndAcademyProps)
               </div>
               <button
                 type="button"
-                onClick={() => onSelectService(STUDIO_COURSE.id)}
+                onClick={() => onSelectService(VIP_COURSE.id)}
                 className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[#E7D5B3] px-6 py-3 text-xs font-semibold text-[#141210] whitespace-nowrap transition-colors hover:bg-[#FAF8F5]"
               >
                 <span>Entrar em contato</span>
@@ -172,7 +172,7 @@ export function ServicesAndAcademy({ onSelectService }: ServicesAndAcademyProps)
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center p-8 text-center text-[#E7D5B3]">
-                <span className="font-display text-2xl">Curso VIP de Lash Design</span>
+                <span className="font-display text-2xl">{VIP_COURSE.name}</span>
               </div>
             )}
           </div>

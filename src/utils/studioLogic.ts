@@ -1,4 +1,4 @@
-import { BOOKING_ADDONS, STUDIO_COURSE, STUDIO_PROFILE, STUDIO_SERVICES, type AddOnItem, type ServiceItem, type StudioWorkItem, type WorkCategory } from '../data/studioData';
+import { BOOKING_ADDONS, STUDIO_COURSES, STUDIO_PROFILE, STUDIO_SERVICES, type AddOnItem, type ServiceItem, type StudioWorkItem, type WorkCategory } from '../data/studioData';
 
 export const studioWhatsAppUrl = `https://wa.me/${STUDIO_PROFILE.whatsappPhone.replace(/\D/g, '')}`;
 
@@ -19,8 +19,8 @@ export function isBookingDateAllowed(value: string, now = new Date()): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function findBookingService(id: string): ServiceItem | undefined {
-  return id === STUDIO_COURSE.id ? STUDIO_COURSE : STUDIO_SERVICES.find(item => item.id === id);
+export function findBookingService(id: string): ServiceItem | undefined {
+  return STUDIO_SERVICES.find(item => item.id === id) ?? STUDIO_COURSES.find(item => item.id === id);
 }
 
 function cleanMessageField(value: string): string {
@@ -66,11 +66,12 @@ export function validateBookingInput(input: BookingInput, now = new Date()): Boo
     errors.clientName = 'Informe um nome de 2 a 100 caracteres.';
   }
 
-  if (!findBookingService(input.serviceId)) {
+  const service = findBookingService(input.serviceId);
+  if (!service) {
     errors.serviceId = 'Escolha um procedimento ou curso.';
   }
 
-  if (input.serviceId !== STUDIO_COURSE.id) {
+  if (service?.category !== 'Formação') {
     if (!BOOKING_PERIODS.some(period => period === input.preferredPeriod)) {
       errors.preferredPeriod = 'Selecione o período de preferência.';
     }
@@ -129,9 +130,9 @@ export function buildWhatsAppBookingUrl(
   const url = new URL(studioWhatsAppUrl);
   const name = cleanMessageField(input.clientName);
   const notes = cleanMessageField(input.notes);
-  if (primary.id === STUDIO_COURSE.id) {
+  if (primary.category === 'Formação') {
     const message = [
-      'Olá! Tenho interesse no curso de Lash Design da ÁURA. Gostaria de saber mais sobre as próximas turmas e condições de inscrição.',
+      `Olá! Tenho interesse no ${primary.name} da ÁURA. Gostaria de saber mais sobre as próximas turmas e condições de inscrição.`,
       '',
       `*Nome:* ${name}`,
     ];
